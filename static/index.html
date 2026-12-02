@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>SereneMind AI — Encrypted Mental Health &amp; CBT Companion</title>
+    <link rel="stylesheet" href="/static/style.css" />
+    <script
+      src="https://code.jquery.com/jquery-3.7.1.min.js"
+      integrity="sha384-1H217gwSVyLSIfaLxHbE7dRb3v4mYCKbpQvzx0cegeju1MVsGrX5xXxAvs/HgeFs"
+      crossorigin="anonymous"
+      defer
+    ></script>
+    <script src="/static/app.js" defer></script>
+  </head>
+  <body>
+    <main class="shell">
+      <header class="topbar">
+        <div>
+          <span class="badge">V1.0 • End-to-End Encrypted at Rest</span>
+          <h1>SereneMind AI</h1>
+          <p class="subtitle">Private CBT companion &amp; daily mood telemetry powered by Gemini</p>
+        </div>
+        <div class="topbar-actions">
+          <span id="status-pill" class="pill pill-muted">Checking service...</span>
+          <button id="logout-btn" class="btn btn-ghost hidden" type="button">Sign Out</button>
+        </div>
+      </header>
+
+      <div class="crisis-banner" role="alert">
+        <strong>Immediate Support:</strong> This companion does not replace clinical care. If you are in crisis,
+        call or text <strong>988</strong> (US/CA), text <strong>HOME</strong> to <strong>741741</strong>, or visit
+        <strong>findahelpline.com</strong>.
+      </div>
+
+      <section id="auth-card" class="card">
+        <div class="tabs">
+          <button id="tab-login" class="tab active" type="button">Sign In</button>
+          <button id="tab-register" class="tab" type="button">Create Private Account</button>
+        </div>
+        <form id="auth-form" class="stack">
+          <div id="field-fullname" class="field hidden">
+            <label for="full-name">Full Name</label>
+            <input id="full-name" type="text" placeholder="Ada Lovelace" autocomplete="name" />
+          </div>
+          <div class="field">
+            <label for="email">Email Address</label>
+            <input id="email" type="email" required placeholder="ada@example.com" autocomplete="email" />
+          </div>
+          <div class="field">
+            <label for="password">Password (min 8 chars)</label>
+            <input id="password" type="password" required minlength="8" autocomplete="current-password" />
+          </div>
+          <button id="auth-submit" class="btn btn-primary" type="submit">Sign In</button>
+          <p id="auth-error" class="error-text hidden" role="status"></p>
+        </form>
+      </section>
+
+      <section id="workspace" class="grid hidden">
+        <div class="card panel-chat">
+          <div class="card-head">
+            <h2>Reflective Session</h2>
+            <button id="clear-history-btn" class="btn btn-ghost" type="button">Clear Encrypted History</button>
+          </div>
+          <div id="chat-feed" class="chat-feed" aria-live="polite"></div>
+          <div id="grounding-box" class="grounding-box hidden"></div>
+          <form id="chat-form" class="chat-compose">
+            <textarea id="chat-input" rows="2" maxlength="2000" required placeholder="Share what is on your mind today..."></textarea>
+            <button class="btn btn-primary" type="submit">Send</button>
+          </form>
+          <p id="chat-error" class="error-text hidden"></p>
+        </div>
+
+        <aside class="stack">
+          <div class="card">
+            <h2>Daily Mood &amp; Anxiety Check-In</h2>
+            <form id="mood-form" class="stack">
+              <div class="metrics-row">
+                <label>Mood (1-10) <input id="mood-score" type="number" min="1" max="10" value="7" required /></label>
+                <label>Anxiety (1-10) <input id="anxiety-score" type="number" min="1" max="10" value="4" required /></label>
+                <label>Energy (1-10) <input id="energy-score" type="number" min="1" max="10" value="6" required /></label>
+              </div>
+              <input id="mood-tags" type="text" placeholder="Tags (comma-separated, e.g. sleep, work, walk)" />
+              <textarea id="mood-note" rows="2" maxlength="1000" placeholder="Optional encrypted reflection note..."></textarea>
+              <button class="btn btn-secondary" type="submit">Log Encrypted Check-In</button>
+            </form>
+            <p id="mood-summary" class="muted"></p>
+            <ul id="mood-list" class="mood-list"></ul>
+          </div>
+        </aside>
+      </section>
+    </main>
+  </body>
+</html>

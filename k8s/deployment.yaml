@@ -1,0 +1,87 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: serenemind-config
+data:
+  APP_ENV: "production"
+  PORT: "8000"
+  GEMINI_MODEL: "gemini-3.5-flash-lite"
+  RATE_LIMIT_MAX: "40"
+  RATE_LIMIT_WINDOW_SEC: "60"
+  SQLITE_PATH: "/app/data/serenemind.db"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: serenemind-web
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: serenemind-web
+  template:
+    metadata:
+      labels:
+        app: serenemind-web
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+      containers:
+        - name: api
+          image: ghcr.io/chiru9030/ai-mental-health-chatbot:v1.0.0
+          ports:
+            - containerPort: 8000
+          envFrom:
+            - configMapRef:
+                name: serenemind-config
+            - secretRef:
+                name: serenemind-secrets
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "192Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - name: app-data
+              mountPath: /app/data
+            - name: tmp-dir
+              mountPath: /tmp
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 8000
+            initialDelaySeconds: 10
+            periodSeconds: 15
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: 8000
+            initialDelaySeconds: 5
+            periodSeconds: 10
+      volumes:
+        - name: app-data
+          emptyDir: {}
+        - name: tmp-dir
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: serenemind-svc
+spec:
+  selector:
+    app: serenemind-web
+  ports:
+    - port: 80
+      targetPort: 8000
+  type: ClusterIP
